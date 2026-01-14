@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id            String    @id @default(uuid())
+  name          String
+  domain        String?
+  website       String?
+  phone         String?
+  industry      String?
+  revenue       Float?
+  employeeCount Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  contacts      Contact[]
+  deals         Deal[]
+  activities    Activity[]
+}
+
+model Contact {
+  id          String    @id @default(uuid())
+  firstName   String
+  lastName    String
+  email       String?   @unique
+  phone       String?
+  jobTitle    String?
+  department  String?
+  companyId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  deals       Deal[]
+  activities  Activity[]
+}
+
+model Deal {
+  id          String    @id @default(uuid())
+  name        String
+  amount      Float
+  stage       String    // e.g., "Strategy Proposal", "Client Acquisition"
+  probability Int       // 0-100
+  closeDate   DateTime?
+  companyId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  contactId   String?
+  contact     Contact?  @relation(fields: [contactId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  activities  Activity[]
+}
+
+model Activity {
+  id          String    @id @default(uuid())
+  type        String    // "Note", "Email", "Call", "Task", "Meeting"
+  content     String
+  date        DateTime  @default(now())
+  
+  companyId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  contactId   String?
+  contact     Contact?  @relation(fields: [contactId], references: [id])
+  dealId      String?
+  deal        Deal?     @relation(fields: [dealId], references: [id])
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
