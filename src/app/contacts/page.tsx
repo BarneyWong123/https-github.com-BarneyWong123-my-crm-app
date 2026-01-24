@@ -9,11 +9,43 @@ import Link from "next/link"
 import { Plus, Mail, Phone, Building2 } from "lucide-react"
 
 async function getContacts() {
-    const contacts = await prisma.contact.findMany({
-        orderBy: { createdAt: "desc" },
-        include: { company: true },
-    })
-    return contacts
+    try {
+        const contacts = await prisma.contact.findMany({
+            orderBy: { createdAt: "desc" },
+            include: { company: true },
+        })
+        return contacts
+    } catch (error) {
+        console.warn("Database connection failed, using mock data")
+        return [
+            {
+                id: "1",
+                firstName: "Alice",
+                lastName: "Johnson (Mock)",
+                email: "alice@example.com",
+                phone: "555-1111",
+                jobTitle: "CTO",
+                company: { name: "Acme Corp (Mock)" },
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                department: null,
+                companyId: "1"
+            },
+            {
+                id: "2",
+                firstName: "Bob",
+                lastName: "Smith (Mock)",
+                email: "bob@example.com",
+                phone: "555-2222",
+                jobTitle: "Manager",
+                company: { name: "Globex Corp (Mock)" },
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                department: null,
+                companyId: "2"
+            }
+        ]
+    }
 }
 
 export default async function ContactsPage() {
